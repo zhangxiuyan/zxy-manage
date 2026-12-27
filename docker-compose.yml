@@ -1,0 +1,17 @@
+version: "3.8"
+
+services:
+  zxy-manage:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: zxy-manage
+    ports:
+      - "10010:10010"
+    environment:
+      SPRING_PROFILES_ACTIVE: ${SPRING_PROFILES_ACTIVE:-dev}
+      NACOS_SERVER_ADDR: ${NACOS_SERVER_ADDR:-127.0.0.1:8848}
+      NACOS_NAMESPACE: ${NACOS_NAMESPACE:-}
+      NACOS_GROUP: ${NACOS_GROUP:-DEFAULT_GROUP}
+      JAVA_OPTS: "-Xmx512m -Xms512m -Djava.security.egd=file:/dev/./urandom"
+    restart: unless-stopped

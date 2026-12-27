@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="xyz.zhangxiuyan.manage.book.mapper.BookReportMapper">
+
+    <!-- PostgreSQL 会把未加引号的别名折叠为小写，camelCase 别名必须加双引号 -->
+    <select id="selectAccountDeltas" resultType="xyz.zhangxiuyan.manage.book.entity.vo.AccountDeltaRow">
+        SELECT account_id                                                                AS "accountId",
+               COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0)        AS "income",
+               COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0)       AS "expense",
+               COALESCE(SUM(CASE WHEN type = 'transfer' THEN amount ELSE 0 END), 0)      AS "transferOut"
+        FROM book_transaction
+        WHERE book_id = #{bookId}
+          AND deleted = 0
+          AND account_id IS NOT NULL
+        GROUP BY account_id
+    </select>
+
+    <select id="selectTransferIns" resultType="xyz.zhangxiuyan.manage.book.entity.vo.TransferInRow">
+        SELECT target_account_id AS "accountId",
+               SUM(amount)       AS "amount"
+        FROM book_transaction
+        WHERE book_id = #{bookId}
+          AND deleted = 0
+          AND type = 'transfer'
+          AND target_account_id IS NOT NULL
+        GROUP BY target_account_id
+    </select>
+
+    <select id="selectDailyAmounts" resultType="xyz.zhangxiuyan.manage.book.entity.vo.DailyAmountRow">
+        SELECT transaction_date                                                   AS "date",
+               COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0)  AS "income",
+               COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS "expense"
+        FROM book_transaction
+        WHERE book_id = #{bookId}
+          AND deleted = 0
+          AND type IN ('income', 'expense')
+          AND transaction_date &gt;= #{start}
+          AND transaction_date &lt; #{end}
+        GROUP BY transaction_date
+        ORDER BY transaction_date
+    </select>
+
+    <select id="selectSummary" resultType="xyz.zhangxiuyan.manage.book.entity.vo.SummaryRow">
+        SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0)  AS "income",
+               COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS "expense"
+        FROM book_transaction
+        WHERE book_id = #{bookId}
+          AND deleted = 0
+          AND type IN ('income', 'expense')
+          AND transaction_date &gt;= #{start}
+          AND transaction_date &lt; #{end}
+    </select>
+
+    <select id="selectCategoryAmounts" resultType="xyz.zhangxiuyan.manage.book.entity.vo.CategoryAmountRow">
+        SELECT category_id AS "categoryId",
+               SUM(amount) AS "amount"
+        FROM book_transaction
+        WHERE book_id = #{bookId}
+          AND deleted = 0
+          AND type = #{type}
+          AND category_id IS NOT NULL
+          AND transaction_date &gt;= #{start}
+          AND transaction_date &lt; #{end}
+        GROUP BY category_id
+    </select>
+
+    <select id="selectDayAmount" resultType="xyz.zhangxiuyan.manage.book.entity.vo.SummaryRow">
+        SELECT COALESCE(SUM(CASE WHEN type = 'income' THEN amount ELSE 0 END), 0)  AS "income",
+               COALESCE(SUM(CASE WHEN type = 'expense' THEN amount ELSE 0 END), 0) AS "expense"
+        FROM book_transaction
+        WHERE book_id = #{bookId}
+          AND deleted = 0
+          AND type IN ('income', 'expense')
+          AND transaction_date = #{date}
+    </select>
+
+</mapper>

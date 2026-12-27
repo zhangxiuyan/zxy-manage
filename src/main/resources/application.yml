@@ -1,0 +1,30 @@
+server:
+  port: 10010
+  servlet:
+    context-path: /manage
+spring:
+  application:
+    name: zxy-manage
+  profiles:
+    active: dev
+  messages:
+    encoding: UTF-8
+  servlet:
+    multipart:
+      max-file-size: 200MB
+      max-request-size: 200MB
+
+# springdoc-openapi
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    tags-sorter: alpha
+    #operations-sorter: order
+  api-docs:
+    path: /v3/api-docs
+  group-configs:
+    - group: 'default'
+      display-name: 'default'
+      paths-to-match: '/**'
+      packages-to-scan: xyz.zhangxiuyan.manage
+  default-flat-param-object: true
