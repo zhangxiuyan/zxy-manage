@@ -21,12 +21,11 @@ import xyz.zhangxiuyan.manage.infra.seaweedfs.SeaweedFsException;
 import xyz.zhangxiuyan.manage.mapper.SysFileMapper;
 import xyz.zhangxiuyan.manage.service.FileService;
 import xyz.zhangxiuyan.manage.service.FileStorageService;
+import xyz.zhangxiuyan.manage.utils.ContentDispositionUtils;
 
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -295,11 +294,7 @@ public class FileServiceImpl implements FileService {
     private enum DispositionMode { ATTACHMENT, INLINE }
 
     private String buildDisposition(String fileName, DispositionMode mode) {
-        String safeName = sanitizeFilename(fileName);
-        String encoded = URLEncoder.encode(fileName != null ? fileName : "file",
-                StandardCharsets.UTF_8).replace("+", "%20");
-        String disposition = mode == DispositionMode.ATTACHMENT ? "attachment" : "inline";
-        return disposition + "; filename=\"" + safeName + "\"; filename*=UTF-8''" + encoded;
+        return ContentDispositionUtils.build(fileName, mode == DispositionMode.INLINE);
     }
 
     private void streamFile(HttpServletResponse response, SysFile file,
@@ -413,13 +408,6 @@ public class FileServiceImpl implements FileService {
         } catch (IOException e) {
             log.error("Stream range failed: fileId={}, range={}", file.getId(), rangeHeader, e);
         }
-    }
-
-    private String sanitizeFilename(String name) {
-        if (name == null) {
-            return "file";
-        }
-        return name.replaceAll("[\\r\\n\\t\"]", "_");
     }
 
     private String extractExtension(String filename) {

@@ -37,13 +37,12 @@ import xyz.zhangxiuyan.manage.reader.service.SourceCacheService;
 import xyz.zhangxiuyan.manage.reader.util.BookFileValidator;
 import xyz.zhangxiuyan.manage.reader.util.EpubMetadataExtractor;
 import xyz.zhangxiuyan.manage.service.FileStorageService;
+import xyz.zhangxiuyan.manage.utils.ContentDispositionUtils;
 
 import java.io.ByteArrayInputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
-import java.net.URLEncoder;
-import java.nio.charset.StandardCharsets;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
@@ -298,7 +297,7 @@ public class LibraryBookServiceImpl implements LibraryBookService {
         response.setContentType(asset.getMimeType() != null
                 ? asset.getMimeType() : "application/octet-stream");
         String fileName = asset.getFileName() != null ? asset.getFileName() : book.getTitle();
-        response.setHeader("Content-Disposition", buildDisposition(fileName));
+        response.setHeader("Content-Disposition", ContentDispositionUtils.build(fileName, true));
         response.setHeader("Accept-Ranges", "bytes");
         String etag = "\"" + (asset.getChecksum() != null ? asset.getChecksum() : asset.getId()) + "\"";
         response.setHeader("ETag", etag);
@@ -516,13 +515,6 @@ public class LibraryBookServiceImpl implements LibraryBookService {
             case "image/webp" -> "webp";
             default -> "jpg";
         };
-    }
-
-    private String buildDisposition(String fileName) {
-        String safeName = fileName == null ? "book" : fileName.replaceAll("[\\r\\n\\t\"]", "_");
-        String encoded = URLEncoder.encode(fileName != null ? fileName : "book", StandardCharsets.UTF_8)
-                .replace("+", "%20");
-        return "inline; filename=\"" + safeName + "\"; filename*=UTF-8''" + encoded;
     }
 
     private void cleanupStored(List<String> storedKeys) {
